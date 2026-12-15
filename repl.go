@@ -7,6 +7,13 @@ import (
 	"fmt"
 )
 
+type cliCommand struct {
+	name		string
+	description	string
+	callback	func() error
+}
+
+
 func cleanInput(text string) []string {
 	if text == "" {
 		return []string {}
@@ -20,6 +27,13 @@ func cleanInput(text string) []string {
 }
 
 func startRepl() {
+	commands := map[string]cliCommand{
+		"exit": {
+			name:		 "exit",
+			description: "Exit the Pokedex",
+			callback: 	 commandExit,
+		},
+	}
 	scanner := bufio.NewScanner(os.Stdin)
 	for {
 		fmt.Print("Pokedex > ")
@@ -27,6 +41,6 @@ func startRepl() {
 		input := scanner.Text()
 		cleanInput := cleanInput(input)
 		command := cleanInput[0]
-		fmt.Printf("Your command was: %s\n", command)
+		
 	}
 }
