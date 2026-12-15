@@ -40,7 +40,18 @@ func startRepl() {
 		scanner.Scan()
 		input := scanner.Text()
 		cleanInput := cleanInput(input)
+		if len(cleanInput) == 0 {
+			continue
+		}
 		command := cleanInput[0]
-		
+		registeredCommand, ok := commands[command]
+		if ok {
+			err := registeredCommand.callback()
+			if err != nil {
+				fmt.Println(err)
+			}
+		} else {
+			fmt.Println("Unknown command")
+		}
 	}
 }
