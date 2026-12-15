@@ -12,6 +12,20 @@ type cliCommand struct {
 	description	string
 	callback	func() error
 }
+func getCliCommands() map[string]cliCommand {
+	return map[string]cliCommand {
+	"exit": {
+		name:		 "exit",
+		description: "Exit the Pokedex",
+		callback: 	 commandExit,
+	},
+	"help": {
+		name:		 "help",
+		description: "Explain how to use the Pokedex",
+		callback: 	 commandHelp,	
+	},
+	}
+}
 
 
 func cleanInput(text string) []string {
@@ -27,13 +41,7 @@ func cleanInput(text string) []string {
 }
 
 func startRepl() {
-	commands := map[string]cliCommand{
-		"exit": {
-			name:		 "exit",
-			description: "Exit the Pokedex",
-			callback: 	 commandExit,
-		},
-	}
+	
 	scanner := bufio.NewScanner(os.Stdin)
 	for {
 		fmt.Print("Pokedex > ")
@@ -44,6 +52,7 @@ func startRepl() {
 			continue
 		}
 		command := cleanInput[0]
+		commands := getCliCommands()
 		registeredCommand, ok := commands[command]
 		if ok {
 			err := registeredCommand.callback()
