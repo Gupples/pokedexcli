@@ -56,7 +56,6 @@ func startRepl(cfg *config) {
 			continue
 		}
 		command := cleanInput[0]
-		cfg.commands = getCliCommands()
 		registeredCommand, ok := cfg.commands[command]
 		if ok {
 			err := registeredCommand.callback(cfg)
