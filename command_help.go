@@ -4,9 +4,9 @@ import (
 	"fmt"
 )
 
-func commandHelp() error {
+func commandHelp(cfg *config) error {
 	fmt.Println("Welcome to the Pokedex!\nUsage:\n")
-	for _, command := range getCliCommands() {
+	for _, command := range cfg.commands {
 		fmt.Printf("%s: %s\n", command.name, command.description)
 	}
 	return nil
