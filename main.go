@@ -5,5 +5,6 @@ import (
 )
 
 func main() {
-	startRepl()
+	cfg := &config{commands: getCliCommands()}
+	startRepl(cfg)
 }
