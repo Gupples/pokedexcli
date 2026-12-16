@@ -7,11 +7,16 @@ import (
 	"fmt"
 )
 
+type config struct {
+	commands map[string]cliCommand
+}
+
 type cliCommand struct {
 	name		string
 	description	string
-	callback	func() error
+	callback	func(*config) error
 }
+
 func getCliCommands() map[string]cliCommand {
 	return map[string]cliCommand {
 	"exit": {
@@ -40,8 +45,7 @@ func cleanInput(text string) []string {
 	return result
 }
 
-func startRepl() {
-	
+func startRepl(cfg *config) {
 	scanner := bufio.NewScanner(os.Stdin)
 	for {
 		fmt.Print("Pokedex > ")
@@ -52,10 +56,10 @@ func startRepl() {
 			continue
 		}
 		command := cleanInput[0]
-		commands := getCliCommands()
-		registeredCommand, ok := commands[command]
+		cfg.commands = getCliCommands()
+		registeredCommand, ok := cfg.commands[command]
 		if ok {
-			err := registeredCommand.callback()
+			err := registeredCommand.callback(cfg)
 			if err != nil {
 				fmt.Println(err)
 			}
