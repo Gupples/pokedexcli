@@ -18,7 +18,7 @@ func commandMapb(cfg *Config) error {
 	for _, area := range areas {
 		fmt.Println(area.Name)
 	}
-	cfg.previous = cfg.previous
-	cfg.next = data.Previous
+	cfg.previous = data.Previous
+	cfg.next = data.Next
 	return nil
 }
