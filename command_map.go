@@ -6,7 +6,7 @@ import (
 )
 
 func commandMap(cfg *Config) error {
-	data, err := api.GetAPIResults(cfg.next)
+	data, err := api.GetAPIResults(*cfg.next)
 	if err != nil {
 		return err
 	}
@@ -15,6 +15,6 @@ func commandMap(cfg *Config) error {
 		fmt.Println(area.Name)
 	}
 	cfg.previous = cfg.next
-	cfg.next = *data.Next
+	cfg.next = data.Next
 	return nil
 }

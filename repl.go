@@ -9,8 +9,8 @@ import (
 
 type Config struct {
 	commands map[string]cliCommand
-	next     string
-	previous string
+	next     *string
+	previous *string
 }
 
 type cliCommand struct {
