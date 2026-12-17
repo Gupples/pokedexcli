@@ -131,13 +131,13 @@ func TestGet(t *testing.T) {
 			c := NewCache()
 			c.data = tc.cache.data
 			// Execute
-			val, ok := c.Get(tc.key)
+			got, ok := c.Get(tc.key)
 			// Evaluate
 			if !reflect.DeepEqual(tc.want.isOk, ok) {
 				t.Fatalf("%s: expected: %v, got : %v", name, tc.want.isOk, ok)
 			}
-			if !reflect.DeepEqual(tc.want.val, val) {
-				t.Fatalf("%s: expected: %v, got : %v", name, tc.want.val, val)
+			if !reflect.DeepEqual(tc.want.val, got) {
+				t.Fatalf("%s: expected: %v, got : %v", name, tc.want.val, got)
 			}
 		})
 	}
