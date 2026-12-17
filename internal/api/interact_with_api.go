@@ -16,7 +16,7 @@ type APIResults struct {
 		} `json:"results"`
 	}
 
-func getAPIResults(url string) (APIResults, error) {
+func GetAPIResults(url string) (APIResults, error) {
 	res, err := http.Get(url)
 	if err != nil {
 		return APIResults{}, err
