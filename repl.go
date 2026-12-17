@@ -1,41 +1,47 @@
 package main
 
 import (
-	"strings"
-	"os"
 	"bufio"
 	"fmt"
+	"os"
+	"strings"
 )
 
-type config struct {
+type Config struct {
 	commands map[string]cliCommand
+	next     string
+	previous string
 }
 
 type cliCommand struct {
-	name		string
-	description	string
-	callback	func(*config) error
+	name        string
+	description string
+	callback    func(*Config) error
 }
 
 func getCliCommands() map[string]cliCommand {
-	return map[string]cliCommand {
-	"exit": {
-		name:		 "exit",
-		description: "Exit the Pokedex",
-		callback: 	 commandExit,
-	},
-	"help": {
-		name:		 "help",
-		description: "Explain how to use the Pokedex",
-		callback: 	 commandHelp,	
-	},
+	return map[string]cliCommand{
+		"exit": {
+			name:        "exit",
+			description: "Exit the Pokedex",
+			callback:    commandExit,
+		},
+		"help": {
+			name:        "help",
+			description: "Explain how to use the Pokedex",
+			callback:    commandHelp,
+		},
+		"map": {
+			name:        "map",
+			description: "Display location area endpoints",
+			callback:    commandMap,
+		},
 	}
 }
 
-
 func cleanInput(text string) []string {
 	if text == "" {
-		return []string {}
+		return []string{}
 	}
 	result := strings.Split(text, " ")
 	for i, word := range result {
@@ -45,7 +51,7 @@ func cleanInput(text string) []string {
 	return result
 }
 
-func startRepl(cfg *config) {
+func startRepl(cfg *Config) {
 	scanner := bufio.NewScanner(os.Stdin)
 	for {
 		fmt.Print("Pokedex > ")
