@@ -1,10 +1,10 @@
 package main
 
 func main() {
+	baseURL := "https://pokeapi.co/api/v2/location-area/"
 	cfg := &Config{
 		commands: getCliCommands(),
-		next:     "https://pokeapi.co/api/v2/location-area/",
-		previous: "",
+		next: &baseURL,
 	}
 	startRepl(cfg)
 }
