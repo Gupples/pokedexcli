@@ -8,8 +8,10 @@ type Cache struct {
 	data map[string][]byte
 }
 
-func (c Cache) NewCache() {
-	c.data = make(map[string][]byte)
+func NewCache() Cache {
+	return Cache{
+		data: make(map[string][]byte),
+	}
 }
 
 func (c Cache) Add(key string, val []byte) {
