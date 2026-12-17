@@ -151,3 +151,22 @@ func TestGet(t *testing.T) {
 	}
 	
 }
+
+func TestReapLoop(t *testing.T) {
+	// Setup
+	c := NewCache(interval)
+	c.Add("First", []byte("LET ME DIE IN PEACE"))
+	// Sanity check
+	check, ok := c.Get("First")
+	if !ok {
+		t.Fatalf("Entry prematurely died! %s: %v", "First", check)
+	}
+	// Execute
+	time.Sleep(interval * 2 + 5 * time.Millisecond)
+	// Verify
+	got, ok := c.Get("First")
+	if ok {
+		t.Fatalf("Value persisted! %s: %v", "First", got)
+	}
+
+}
