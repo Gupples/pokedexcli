@@ -33,8 +33,13 @@ func getCliCommands() map[string]cliCommand {
 		},
 		"map": {
 			name:        "map",
-			description: "Display location area endpoints",
+			description: "Display the next page of location area endpoints",
 			callback:    commandMap,
+		},
+		"mapb": {
+			name:        "mapb",
+			description: "Display the previous page of location area endpoints",
+			callback:    commandMapb,
 		},
 	}
 }
