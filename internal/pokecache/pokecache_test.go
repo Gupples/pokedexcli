@@ -1,71 +1,82 @@
 package pokecache
 
 import (
-	"reflect"
+	"bytes"
 	"testing"
+	"time"
 )
+
+const interval = 5 * time.Millisecond
+const longInterval = 1 * time.Second
 
 func TestAdd(t *testing.T) {
 	tests:= map[string]struct {
-		cache Cache
+		cache map[string][]byte
 		key string
 		val []byte
-		want Cache
-	}{
-		"empty cache": {
-			cache: NewCache(), 
-			key:"First", 
-			val: []byte("Hello, world"), 
-			want: Cache {
-				data: map[string][]byte {
+		want map[string][]byte
+		}{
+			"empty cache": {
+				cache: nil, 
+				key:"First", 
+				val: []byte("Hello, world"), 
+				want: map[string][]byte {
 					"First": []byte("Hello, world"),
 				},
-			},
+				
 		},
 		"one item in cache": {
-			cache: Cache{
-				data: map[string][]byte{
+			cache: map[string][]byte{
 					"First": []byte("Hello, world"),
-				},
-			}, 
+				}, 
 			key:"Second", 
 			val: []byte("Goodbye, world"), 
-			want: Cache {
-				data: map[string][]byte {
-					"First": []byte("Hello, world"),
-					"Second": []byte("Goodbye, world"),
-				},
+			want: map[string][]byte {
+				"First": 	[]byte("Hello, world"),
+				"Second": 	[]byte("Goodbye, world"),
 			},
 		},
 		"replace item in cache": {
-			cache: Cache{
-				data: map[string][]byte{
+			cache: map[string][]byte{
 					"First": []byte("Hello, world"),
-				},
-			}, 
+			},
 			key:"First", 
 			val: []byte("Goodbye, world"), 
-			want: Cache {
-				data: map[string][]byte {
-					"First": []byte("Goodbye, world"),
+			want: map[string][]byte {
+				"First": []byte("Goodbye, world"),
 				},
-			},
 		},
 	}
 
 	for name, tc := range tests {
 		t.Run(name, func(t *testing.T) {
 			// Setup
-			c := NewCache()
-			c.data = tc.cache.data
+			c := NewCache(longInterval)
+			for key, val := range tc.cache {
+				c.mu.Lock()
+				entry := cacheEntry {
+					createdAt: 	time.Now(),
+					val: 		val,
+				}
+				c.data[key] = entry
+				c.mu.Unlock()
+			}
 			// Execute
 			c.Add(tc.key, tc.val)
-			// Evaluate
-			if len(c.data)!= len(tc.want.data) {
-				t.Fatalf("%s: Lengths don't match. Expected: %v, got: %v", name, len(tc.want.data), len(c.data))
+			// Verify
+			c.mu.Lock()
+			defer c.mu.Unlock()
+			if len(c.data)!= len(tc.want) {
+				t.Fatalf("%s: Lengths don't match. Expected: %v, got: %v", name, len(tc.want), len(c.data))
 			}
-			if !reflect.DeepEqual(tc.want.data, c.data) {
-				t.Fatalf("%s: expected: %v, got : %v", name, tc.want, c)
+			for wantKey, wantVal := range tc.want {
+				entry, ok := c.data[wantKey]
+				if !ok {
+					t.Fatalf("%s: missing entry; expected: '%v': %v,", name, wantKey, string(wantVal))
+				}
+				if !bytes.Equal(entry.val, wantVal) {
+					t.Fatalf("%s: expected: %v, got: %v", name, string(wantVal), string(entry.val))
+				}
 			}
 		})
 	}
@@ -74,16 +85,15 @@ func TestAdd(t *testing.T) {
 
 func TestGet(t *testing.T) {
 	tests:= map[string]struct {
-		cache Cache
+		cache map[string][]byte
 		key string
-		val []byte
 		want struct {
 			val 	[]byte
 			isOk 	bool
 		}
 	}{
 		"empty cache": {
-			cache: NewCache(),
+			cache: nil,
 			key:"First", 
 			want: struct {
 				val     []byte
@@ -94,11 +104,9 @@ func TestGet(t *testing.T) {
 			},
 		},
 		"one item ok": {
-			cache: Cache{
-				data: map[string][]byte{
+			cache: map[string][]byte{
 					"First": []byte("Hello, world"),
-				}, 
-			},
+					},
 			key:"First", 
 			want: struct {
 				val     []byte
@@ -109,11 +117,9 @@ func TestGet(t *testing.T) {
 			},
 		},
 		"one item not ok": {
-			cache: Cache{
-				data: map[string][]byte{
+			cache: map[string][]byte{
 					"First": []byte("Hello, world"),
-				}, 
-			},
+					},
 			key:"Second", 
 			want: struct {
 				val     []byte
@@ -128,16 +134,18 @@ func TestGet(t *testing.T) {
 	for name, tc := range tests {
 		t.Run(name, func(t *testing.T) {
 			// Setup
-			c := NewCache()
-			c.data = tc.cache.data
+			c := NewCache(longInterval)
+			for key, val := range tc.cache {
+				c.Add(key, val)
+			}
 			// Execute
 			got, ok := c.Get(tc.key)
 			// Evaluate
-			if !reflect.DeepEqual(tc.want.isOk, ok) {
-				t.Fatalf("%s: expected: %v, got : %v", name, tc.want.isOk, ok)
+			if tc.want.isOk != ok {
+				t.Fatalf("expected: %v, got : %v", tc.want.isOk, ok)
 			}
-			if !reflect.DeepEqual(tc.want.val, got) {
-				t.Fatalf("%s: expected: %v, got : %v", name, tc.want.val, got)
+			if !bytes.Equal(tc.want.val, got) {
+				t.Fatalf("expected: %v, got : %v", string(tc.want.val), string(got))
 			}
 		})
 	}
