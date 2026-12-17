@@ -2,23 +2,19 @@ package main
 
 import (
 	"fmt"
-	"io"
-	"net/http"
+	"github.com/Gupples/pokedexcli/internal/api"
 )
 
-func commandMap(cfg *config) error {
-	res, err := http.Get("https://pokeapi.co/api/v2/location-area/")
+func commandMap(cfg *Config) error {
+	data, err := api.GetAPIResults(cfg.next)
 	if err != nil {
 		return err
 	}
-	body, err := io.ReadAll(res.Body)
-	if err != nil {
-		return err
+	areas := data.Areas
+	for _, area := range areas {
+		fmt.Println(area.Name)
 	}
-	defer res.Body.Close()
-	if res.StatusCode > 299 {
-		return fmt.Errorf("Response failed with status code: %v and\nbody: %s\n", res.StatusCode, body)
-	}
-	fmt.Printf("%s", body)
+	cfg.previous = cfg.next
+	cfg.next = *data.Next
 	return nil
 }
