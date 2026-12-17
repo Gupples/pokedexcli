@@ -1,10 +1,10 @@
 package main
 
-import (
-
-)
-
 func main() {
-	cfg := &config{commands: getCliCommands()}
+	cfg := &Config{
+		commands: getCliCommands(),
+		next:     "https://pokeapi.co/api/v2/location-area/",
+		previous: "",
+	}
 	startRepl(cfg)
 }
